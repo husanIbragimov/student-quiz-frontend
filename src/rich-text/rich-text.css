@@ -1,0 +1,36 @@
+.rich-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.formula {
+  display: inline-block;
+  max-width: 100%;
+  overflow: auto hidden;
+  vertical-align: middle;
+  padding: 2px 4px;
+  scrollbar-width: none; /* rounding errors would show a useless scrollbar */
+}
+.rich-text-input { display: flex; gap: 8px; align-items: flex-start; }
+.rich-text-box {
+  flex: 1;
+  min-width: 0;
+  min-height: 3em;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 10px;
+  font-size: 16px; /* smaller makes iOS zoom in */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.formula-chip { padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, currentColor 10%, transparent); cursor: pointer; }
+.formula-button { min-width: 44px; min-height: 44px; font-size: 18px; }
+.formula-editor {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  padding: 12px;
+  background: Canvas;
+  color: CanvasText;
+}
+.formula-editor header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.formula-editor header button { min-height: 44px; }
+.formula-editor math-field, .formula-editor textarea { display: block; width: 100%; font-size: 22px; }
+.formula-editor math-field::part(menu-toggle), .formula-editor math-field::part(virtual-keyboard-toggle) { display: none; }
+body { --keyboard-zindex: 200; }

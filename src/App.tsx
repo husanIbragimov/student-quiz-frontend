@@ -1,3 +1,5 @@
+import { FormulaDemo } from './pages/FormulaDemo'
+
 export default function App() {
-  return <h1>Student Quiz</h1>
+  return <FormulaDemo />
 }
