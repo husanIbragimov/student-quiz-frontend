@@ -3,25 +3,16 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test } from 'vitest'
 import App from '../App'
 import i18n from '../i18n'
-import { ME, mockApi, page, renderAt } from '../test/helpers'
+import { ME, mockApi, mockTelegram, page, renderAt } from '../test/helpers'
 
 afterEach(async () => {
-  delete window.Telegram
   window.history.replaceState(null, '', '/')
   await act(() => i18n.changeLanguage('uz'))
 })
 
 function renderApp(path: string) {
-  const none = () => {}
   window.history.replaceState(null, '', `/dashbot${path}`)
-  window.Telegram = {
-    WebApp: {
-      initData: 'signed', initDataUnsafe: {}, colorScheme: 'dark', ready: none, expand: none,
-      isVersionAtLeast: () => false, disableVerticalSwipes: none, openTelegramLink: none,
-      showConfirm: none, setHeaderColor: none, setBackgroundColor: none, onEvent: none, offEvent: none,
-      BackButton: { show: none, hide: none, onClick: none, offClick: none },
-    },
-  }
+  mockTelegram(false)
   return render(<App />)
 }
 

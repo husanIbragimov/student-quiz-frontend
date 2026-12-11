@@ -1,7 +1,7 @@
 import { convertLatexToMarkup, validateLatex } from 'mathlive/ssr'
 
 // They put links, attributes or CSS into the page.
-const FORBIDDEN = /\\(href|url|html\w*|class|cssId|style|includegraphics)(?![a-zA-Z])/
+const FORBIDDEN = /\\(href|url|html\w*|class|cssId|csname|style|includegraphics)(?![a-zA-Z])/
 
 export type FormulaError = 'empty' | 'incomplete' | 'forbidden' | 'invalid'
 

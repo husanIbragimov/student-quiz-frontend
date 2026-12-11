@@ -7,6 +7,8 @@ type WebApp = {
   expand(): void
   isVersionAtLeast(version: string): boolean
   disableVerticalSwipes(): void
+  enableClosingConfirmation(): void
+  disableClosingConfirmation(): void
   openTelegramLink(url: string): void
   showConfirm(message: string, callback: (ok: boolean) => void): void
   setHeaderColor(color: string): void
@@ -51,6 +53,14 @@ export function confirm(message: string): Promise<boolean> {
     return Promise.resolve(window.confirm(message))
   }
   return new Promise((resolve) => app.showConfirm(message, resolve))
+}
+
+/** Whether Telegram asks before closing the app. */
+export function confirmClosing(ask: boolean): void {
+  const app = webApp()
+  if (!app?.initData || !app.isVersionAtLeast('6.2')) return
+  if (ask) app.enableClosingConfirmation()
+  else app.disableClosingConfirmation()
 }
 
 /** Opens Telegram's "choose a chat" window. */

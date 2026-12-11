@@ -8,4 +8,6 @@ window.scrollTo = (() => Promise.resolve()) as typeof window.scrollTo
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  localStorage.clear()
+  delete window.Telegram
 })

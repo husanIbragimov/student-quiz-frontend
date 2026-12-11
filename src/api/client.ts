@@ -36,6 +36,9 @@ async function send<T>(method: string, path: string, body?: unknown, token?: str
   const isForm = body instanceof FormData
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
 
+  // AbortSignal.timeout() is too new for old phones.
+  const abort = new AbortController()
+  const timer = setTimeout(() => abort.abort(), isForm ? 120_000 : 20_000)
   let response: Response
   let data
   try {
@@ -43,13 +46,15 @@ async function send<T>(method: string, path: string, body?: unknown, token?: str
       method,
       headers,
       body: isForm || body === undefined ? body : JSON.stringify(body),
-      signal: AbortSignal.timeout(isForm ? 120_000 : 20_000),
+      signal: abort.signal,
     })
     const text = await response.text()
     data = text ? JSON.parse(text) : undefined
   } catch (error) {
     // A page of a proxy instead of JSON means the server is down, too.
     throw new ApiError(0, error instanceof SyntaxError ? 'server_error' : 'network')
+  } finally {
+    clearTimeout(timer)
   }
   if (!response.ok) throw new ApiError(response.status, data?.code ?? 'server_error')
   return data as T

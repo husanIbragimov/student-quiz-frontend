@@ -102,3 +102,46 @@ test('the result shows the grade and mistakes and can be rated', async () => {
   await waitFor(() => expect(button('4 yulduz').getAttribute('aria-pressed')).toBe('true'))
   expect(calls.find((c) => c.path === '/quizzes/5/rating')!.body).toEqual({ value: 4 })
 })
+
+test('an answer outlives a lost sign-in: it is sent after reopening the app', async () => {
+  const denied = new Fail(401, 'unauthorized')
+  mockApi({
+    'GET /attempts/7': ATTEMPT, 'PUT /attempts/7/answers/1': denied,
+    'POST /auth/refresh': denied,
+  })
+  const first = renderAt('/attempts/7')
+  await userEvent.click((await screen.findAllByRole('radio'))[1])
+  expect(await screen.findByText(/qayta oching/)).toBeTruthy()
+  expect(screen.getAllByRole<HTMLInputElement>('radio')[1].checked).toBe(true)
+  first.unmount()
+
+  const calls = mockApi({ 'GET /attempts/7': ATTEMPT, 'PUT /attempts/7/answers/1': {} })
+  const second = renderAt('/attempts/7')
+  await waitFor(() =>
+    expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({ option_ids: [12] }),
+  )
+  await waitFor(() => expect(screen.getByRole('status').textContent).toBe(''))
+  second.unmount()
+
+  const later = mockApi({ 'GET /attempts/7': ATTEMPT })
+  renderAt('/attempts/7')
+  await screen.findByText('Birinchi')
+  expect(later.some((c) => c.method === 'PUT')).toBe(false)
+})
+
+test('any question and the finish can be reached directly', async () => {
+  mockApi({ 'GET /attempts/7': { ...ATTEMPT, answers: { 1: [11] } } })
+  renderAt('/attempts/7')
+  await screen.findByText('Ikkinchi')
+  await userEvent.click(button('1-savol'))
+  expect(screen.getByText('Birinchi')).toBeTruthy()
+  expect(button('1-savol').classList).toContain('answered')
+  expect(button('2-savol').classList).not.toContain('answered')
+  expect(button('Yakunlash').disabled).toBe(false)
+})
+
+test('an answered quiz opens at its end', async () => {
+  mockApi({ 'GET /attempts/7': { ...ATTEMPT, answers: { 1: [11], 2: [21] } } })
+  renderAt('/attempts/7')
+  expect(await screen.findByText('Ikkinchi')).toBeTruthy()
+})

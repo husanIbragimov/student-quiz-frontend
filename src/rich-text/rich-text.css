@@ -2,6 +2,7 @@
 .formula {
   display: inline-block;
   max-width: 100%;
+  contain: paint; /* whatever is inside cannot cover the page */
   overflow: auto hidden;
   vertical-align: middle;
   padding: 2px 4px;

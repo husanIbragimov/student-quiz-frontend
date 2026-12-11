@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { api, ApiError } from '../api/client'
@@ -7,12 +7,14 @@ import type { Question, QuestionOption } from '../api/types'
 import { ImagePicker, type Image } from '../components/ImagePicker'
 import { Async, ErrorBox, useAction, useUnsaved } from '../components/ui'
 import { RichTextInput } from '../rich-text/RichTextInput'
+import { readStored, removeStored, store } from '../storage'
 import { confirm } from '../telegram/telegram'
 import { useQuizDetail } from './QuizEdit'
 
 const MAX_OPTIONS = 10
 
 type OptionForm = QuestionOption & { key: number }
+type Draft = { text: string; image: Image; options: QuestionOption[] }
 
 let lastKey = 0
 const toForm = (option: QuestionOption): OptionForm => ({ ...option, key: ++lastKey })
@@ -38,16 +40,32 @@ function QuestionForm({ quizId, question }: { quizId: string; question: Question
   const client = useQueryClient()
   const navigate = useNavigate()
   const { busy, error, run } = useAction()
-  const [dirty, setDirty] = useState(false)
-  const [text, setText] = useState(question?.text ?? '')
-  const [image, setImage] = useState<Image>({
-    image_id: question?.image_id ?? null,
-    image: question?.image ?? null,
-  })
-  const [options, setOptions] = useState<OptionForm[]>(
-    () => question?.options.map(toForm) ?? [emptyOption(), emptyOption()],
-  )
-  useUnsaved(dirty)
+  const saved: Draft = {
+    text: question?.text ?? '',
+    image: { image_id: question?.image_id ?? null, image: question?.image ?? null },
+    options: question?.options ?? [emptyOption(), emptyOption()],
+  }
+  // What was typed before the app was closed.
+  const draftKey = `draft:${quizId}:${question?.id ?? 'new'}`
+  const [draft] = useState(() => readStored<Draft>(draftKey))
+  const [restored, setRestored] = useState(draft !== null)
+  const [dirty, setDirty] = useState(draft !== null)
+  const [text, setText] = useState((draft ?? saved).text)
+  const [image, setImage] = useState<Image>((draft ?? saved).image)
+  const [options, setOptions] = useState<OptionForm[]>(() => (draft ?? saved).options.map(toForm))
+  useUnsaved(dirty, () => removeStored(draftKey))
+  useEffect(() => {
+    if (dirty) store(draftKey, { text, image, options })
+  }, [dirty, draftKey, text, image, options])
+
+  function discard() {
+    removeStored(draftKey)
+    setDirty(false)
+    setRestored(false)
+    setText(saved.text)
+    setImage(saved.image)
+    setOptions(saved.options.map(toForm))
+  }
 
   function changeOption(key: number, changes: Partial<QuestionOption>) {
     setDirty(true)
@@ -57,6 +75,8 @@ function QuestionForm({ quizId, question }: { quizId: string; question: Question
   }
 
   async function leave() {
+    removeStored(draftKey)
+    setDirty(false)
     await client.invalidateQueries({ queryKey: ['my-quiz', quizId] })
     void client.invalidateQueries({ queryKey: ['my'] })
     if (window.history.state?.idx > 0) navigate(-1)
@@ -82,6 +102,14 @@ function QuestionForm({ quizId, question }: { quizId: string; question: Question
 
   return (
     <>
+      {restored && (
+        <p className="muted">
+          {t('question.restored')}{' '}
+          <button type="button" className="link" onClick={discard}>
+            {t('question.discard')}
+          </button>
+        </p>
+      )}
       <h2>{t('question.text')}</h2>
       <RichTextInput
         label={t('question.text')}
@@ -136,7 +164,10 @@ function QuestionForm({ quizId, question }: { quizId: string; question: Question
       <button
         type="button"
         disabled={options.length >= MAX_OPTIONS}
-        onClick={() => setOptions((old) => [...old, emptyOption()])}
+        onClick={() => {
+          setDirty(true)
+          setOptions((old) => [...old, emptyOption()])
+        }}
       >
         + {t('question.addOption')}
       </button>

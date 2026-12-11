@@ -5,7 +5,7 @@ type Key = string | Partial<VirtualKeyboardKeycap>
 const LEFT: Key = { label: '←', command: ['performWithFeedback', 'moveToPreviousChar'], class: 'action', width: 1.5 }
 const RIGHT: Key = { label: '→', command: ['performWithFeedback', 'moveToNextChar'], class: 'action', width: 1.5 }
 const DELETE: Key = { label: '⌫', command: ['performWithFeedback', 'deleteBackward'], class: 'action', width: 2 }
-const SPACE: Key = { label: ' ', insert: '\;', width: 5 }
+const SPACE: Key = { label: ' ', insert: '\\;', width: 5 }
 
 const DIGITS: Key[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
 

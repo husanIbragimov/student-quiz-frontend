@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorText } from '../i18n'
+import { confirmClosing } from '../telegram/telegram'
 
 export function Loading() {
   const { t } = useTranslation()
@@ -155,18 +156,30 @@ export function Segments<T extends string>(props: {
 }
 
 // ---------- Unsaved changes ----------
-let unsaved = false
+let unsaved: { discard?: () => void } | null = null
 
 export function hasUnsaved(): boolean {
-  return unsaved
+  return unsaved !== null
 }
 
-/** While `dirty`, the back button asks before leaving. */
-export function useUnsaved(dirty: boolean): void {
+/** The user chose to leave without saving. */
+export function discardUnsaved(): void {
+  unsaved?.discard?.()
+}
+
+/** While `dirty`, going back and closing the app ask first. */
+export function useUnsaved(dirty: boolean, discard?: () => void): void {
+  const latest = useRef(discard)
   useEffect(() => {
-    unsaved = dirty
+    latest.current = discard
+  })
+  useEffect(() => {
+    if (!dirty) return
+    unsaved = { discard: () => latest.current?.() }
+    confirmClosing(true)
     return () => {
-      unsaved = false
+      unsaved = null
+      confirmClosing(false)
     }
   }, [dirty])
 }

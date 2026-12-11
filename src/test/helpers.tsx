@@ -22,6 +22,29 @@ export const page = <T,>(items: T[]) => ({ items, total: items.length, page: 1, 
 export type Call = { method: string; path: string; body: unknown; token?: string }
 type Reply = unknown | ((call: Call) => unknown)
 
+/** Runs the app as if inside Telegram. `back` presses its back button. */
+export function mockTelegram(version = true) {
+  const none = () => {}
+  const handlers = new Set<() => void>()
+  const closing = { confirm: false }
+  window.Telegram = {
+    WebApp: {
+      initData: 'signed', initDataUnsafe: {}, colorScheme: 'dark', ready: none, expand: none,
+      isVersionAtLeast: () => version, disableVerticalSwipes: none, openTelegramLink: none,
+      showConfirm: (_, callback) => callback(true),
+      enableClosingConfirmation: () => { closing.confirm = true },
+      disableClosingConfirmation: () => { closing.confirm = false },
+      setHeaderColor: none, setBackgroundColor: none, onEvent: none, offEvent: none,
+      BackButton: {
+        show: none, hide: none,
+        onClick: (handler) => handlers.add(handler),
+        offClick: (handler) => handlers.delete(handler),
+      },
+    },
+  }
+  return { closing, back: () => handlers.forEach((handler) => handler()) }
+}
+
 /** An answer with an error status. */
 export class Fail {
   readonly status: number

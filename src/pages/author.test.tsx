@@ -1,7 +1,9 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
-import { Fail, mockApi, page, renderAt } from '../test/helpers'
+import { Fail, mockApi, mockTelegram, page, renderAt } from '../test/helpers'
+
+vi.mock('../rich-text/FormulaEditor', () => ({ default: () => <p>muharrir</p> }))
 
 const option = (id: number, text: string, is_correct = false) => ({
   id, text, is_correct, image_id: null, image: null,
@@ -60,4 +62,88 @@ test('a quiz is deleted only after a confirmation', async () => {
   renderAt('/quizzes/5')
   await userEvent.click(await screen.findByRole('button', { name: 'Testni o‘chirish' }))
   expect(calls.some((c) => c.method === 'DELETE')).toBe(false)
+})
+
+const type = (text: string) => {
+  const box = screen.getAllByRole('textbox')[0]
+  box.textContent = text
+  fireEvent.input(box)
+}
+
+test('a question is still there after the app was closed, until it is saved', async () => {
+  mockApi({
+    'GET /quizzes/5': QUIZ, 'GET /quizzes/my': page([]), 'POST /quizzes/5/questions': {},
+  })
+  const first = renderAt('/quizzes/5/questions/new')
+  await screen.findByText('Variantlar')
+  type('Uzun savol')
+  first.unmount()
+
+  const second = renderAt('/quizzes/5/questions/new')
+  await screen.findByText('Variantlar')
+  expect(screen.getAllByRole('textbox')[0].textContent).toBe('Uzun savol')
+  await userEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
+  await screen.findByRole('heading', { name: 'Algebra' })
+  second.unmount()
+
+  renderAt('/quizzes/5/questions/new')
+  await screen.findByText('Variantlar')
+  expect(screen.getAllByRole('textbox')[0].textContent).toBe('')
+})
+
+test('a restored question can be thrown away', async () => {
+  mockApi({ 'GET /quizzes/5': QUIZ })
+  const first = renderAt('/quizzes/5/questions/9')
+  await screen.findByText('Variantlar')
+  type('Boshqa matn')
+  first.unmount()
+  renderAt('/quizzes/5/questions/9')
+  await userEvent.click(await screen.findByRole('button', { name: 'Tashlab yuborish' }))
+  expect(screen.getAllByRole('textbox')[0].textContent).toBe('Savol bir')
+})
+
+test('closing the app asks first while there are unsaved changes', async () => {
+  const { closing } = mockTelegram()
+  mockApi({ 'GET /quizzes/5': QUIZ })
+  renderAt('/quizzes/5/questions/new')
+  await screen.findByText('Variantlar')
+  expect(closing.confirm).toBe(false)
+  type('x')
+  await waitFor(() => expect(closing.confirm).toBe(true))
+})
+
+test('back closes the formula editor, not the question', async () => {
+  const { back } = mockTelegram()
+  mockApi({ 'GET /quizzes/5': QUIZ })
+  renderAt('/quizzes/5/questions/new')
+  await screen.findByText('Variantlar')
+  fireEvent.click(screen.getAllByLabelText('Formula qo‘shish')[0])
+  await screen.findByText('muharrir')
+  act(back)
+  await waitFor(() => expect(screen.queryByText('muharrir')).toBeNull())
+  expect(screen.getByText('Variantlar')).toBeTruthy()
+})
+
+test('settings are saved before publishing', async () => {
+  const calls = mockApi({
+    'GET /quizzes/5': QUIZ, 'PATCH /quizzes/5': QUIZ, 'POST /quizzes/5/publish': QUIZ,
+  })
+  renderAt('/quizzes/5')
+  await userEvent.click(await screen.findByRole('radio', { name: 'Hammaga ochiq' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Chop etish' }))
+  await waitFor(() => expect(calls.some((c) => c.path.endsWith('/publish'))).toBe(true))
+  const changes = calls.filter((c) => c.method !== 'GET' && c.path.startsWith('/quizzes'))
+  expect(changes.map((c) => c.method)).toEqual(['PATCH', 'POST'])
+  expect(changes[0].body).toMatchObject({ visibility: 'public' })
+})
+
+test('settings are saved when leaving for a question', async () => {
+  const calls = mockApi({ 'GET /quizzes/5': QUIZ, 'PATCH /quizzes/5': QUIZ })
+  renderAt('/quizzes/5')
+  const title = await screen.findByLabelText('Test nomi')
+  fireEvent.change(title, { target: { value: 'Yangi nom' } })
+  await userEvent.click(screen.getByRole('link', { name: /Savol qo‘shish/ }))
+  await waitFor(() =>
+    expect(calls.find((c) => c.method === 'PATCH')?.body).toMatchObject({ title: 'Yangi nom' }),
+  )
 })

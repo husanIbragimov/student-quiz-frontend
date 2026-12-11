@@ -2,7 +2,8 @@
 export type Part = { type: 'text' | 'formula'; value: string }
 
 // Like Pandoc: no space after the opening $ and before the closing one, so prices stay text.
-const FORMULA = /\$(?=\S)((?:\\[\s\S]|[^$\\])+)(?<=\S)\$/y
+// The closing space is checked apart: old iPhones do not know (?<=...) and would not start at all.
+const FORMULA = /\$(?=\S)((?:\\[\s\S]|[^$\\])+)\$/y
 
 export function appendText(parts: Part[], value: string): void {
   if (!value) return
@@ -22,7 +23,7 @@ export function parse(source: string): Part[] {
     }
     FORMULA.lastIndex = i
     const formula = FORMULA.exec(source)
-    if (formula) {
+    if (formula && !/\s$/.test(formula[1])) {
       parts.push({ type: 'formula', value: formula[1] })
       i = FORMULA.lastIndex
     } else {

@@ -17,7 +17,9 @@
     "copy": "Nusxa olish",
     "copied": "Nusxa olindi",
     "unsaved": "O‘zgarishlar saqlanmadi. Chiqasizmi?",
-    "home": "Bosh sahifa"
+    "home": "Bosh sahifa",
+    "broken": "Yuklab bo‘lmadi. Internetni tekshirib, qayta yuklang",
+    "reload": "Qayta yuklash"
   },
   "telegram": {
     "title": "Telegramda oching",
@@ -76,7 +78,9 @@
     "removeOption": "{{n}}-variantni o‘chirish",
     "addImage": "Rasm qo‘shish",
     "removeImage": "Rasmni olib tashlash",
-    "uploading": "Rasm yuklanmoqda…"
+    "uploading": "Rasm yuklanmoqda…",
+    "restored": "Saqlanmagan o‘zgarishlaringiz tiklandi.",
+    "discard": "Tashlab yuborish"
   },
   "problems": {
     "empty_question": "savol bo‘sh",
@@ -94,7 +98,9 @@
     "notSaved": "Saqlanmadi. Qayta yuborilmoqda…",
     "unanswered": "{{n}} ta savolga javob bermadingiz. Baribir yakunlaysizmi?",
     "finishSure": "Test yakunlansinmi?",
-    "image": "Rasm"
+    "image": "Rasm",
+    "signedOut": "Javoblaringiz telefonda saqlandi. Yuborish uchun ilovani yopib, botdan qayta oching",
+    "question": "{{n}}-savol"
   },
   "result": {
     "grade": "Baho",

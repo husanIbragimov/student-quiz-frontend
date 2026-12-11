@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { hasUnsaved } from '../components/ui'
+import { discardUnsaved, hasUnsaved } from '../components/ui'
+import { handleBack } from '../telegram/back'
 import { confirm, webApp } from '../telegram/telegram'
 
 const TABS = [
@@ -49,7 +50,11 @@ function useBackButton(visible: boolean) {
     const app = webApp()
     if (!visible || !app?.initData || !app.isVersionAtLeast('6.1')) return
     const back = async () => {
-      if (hasUnsaved() && !(await confirm(t('common.unsaved')))) return
+      if (handleBack()) return
+      if (hasUnsaved()) {
+        if (!(await confirm(t('common.unsaved')))) return
+        discardUnsaved()
+      }
       if (window.history.state?.idx > 0) navigate(-1)
       else navigate('/', { replace: true })
     }

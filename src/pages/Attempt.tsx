@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { api } from '../api/client'
@@ -38,7 +38,7 @@ export function Solve({ attempt }: { attempt: AttemptInProgress }) {
   const client = useQueryClient()
   const { busy, error, run } = useAction()
   const key = ['attempt', attempt.id]
-  const { answers, choose, isSaving, hasFailed } = useAnswers(attempt.id, attempt.answers, {
+  const { answers, choose, isSaving, isSignedOut, hasFailed } = useAnswers(attempt.id, attempt.answers, {
     // Remembered for coming back to this page.
     saved: (questionId, ids) =>
       client.setQueryData<Attempt>(key, (old) =>
@@ -49,10 +49,16 @@ export function Solve({ attempt }: { attempt: AttemptInProgress }) {
   useUnsaved(isSaving || hasFailed)
   const total = attempt.questions.length
   const isAnswered = (id: number) => (answers[id]?.length ?? 0) > 0
-  // Continue from the first question without an answer.
-  const [index, setIndex] = useState(() =>
-    Math.max(0, attempt.questions.findIndex(({ id }) => !isAnswered(id))),
-  )
+  // Continue from the first question without an answer, or from the end.
+  const [index, setIndex] = useState(() => {
+    const first = attempt.questions.findIndex(({ id }) => !isAnswered(id))
+    return first === -1 ? total - 1 : first
+  })
+  const current = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    current.current?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+  }, [index])
   const question = attempt.questions[index]
   const chosen = answers[question.id] ?? []
 
@@ -78,7 +84,21 @@ export function Solve({ attempt }: { attempt: AttemptInProgress }) {
         <span className="grow">{attempt.quiz_title}</span>
         <span>{t('attempt.progress', { n: index + 1, total })}</span>
       </div>
-      <progress value={index + 1} max={total} />
+      <div className="numbers">
+        {attempt.questions.map(({ id }, i) => (
+          <button
+            key={id}
+            ref={i === index ? current : undefined}
+            type="button"
+            className={isAnswered(id) ? 'answered' : ''}
+            aria-label={t('attempt.question', { n: i + 1 })}
+            aria-current={i === index}
+            onClick={() => setIndex(i)}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
 
       <div className="question">
         <RichText source={question.text} />
@@ -104,28 +124,34 @@ export function Solve({ attempt }: { attempt: AttemptInProgress }) {
       </div>
 
       <p className="muted saving" role="status">
-        {hasFailed ? `⚠ ${t('attempt.notSaved')}` : isSaving ? t('attempt.saving') : ''}
+        {hasFailed
+          ? `⚠ ${t(isSignedOut ? 'attempt.signedOut' : 'attempt.notSaved')}`
+          : isSaving
+            ? t('attempt.saving')
+            : ''}
       </p>
       {error != null && <ErrorBox error={error} />}
       <div className="row stretch">
         <button type="button" disabled={index === 0} onClick={() => setIndex(index - 1)}>
           {t('attempt.back')}
         </button>
-        {isLast ? (
-          <button
-            type="button"
-            className="primary"
-            disabled={busy || isSaving || hasFailed}
-            onClick={() => run(finish)}
-          >
-            {t('attempt.finish')}
-          </button>
-        ) : (
-          <button type="button" className="primary" onClick={() => setIndex(index + 1)}>
-            {t('attempt.next')}
-          </button>
-        )}
+        <button
+          type="button"
+          className={isLast ? '' : 'primary'}
+          disabled={isLast}
+          onClick={() => setIndex(index + 1)}
+        >
+          {t('attempt.next')}
+        </button>
       </div>
+      <button
+        type="button"
+        className={isLast ? 'primary' : ''}
+        disabled={busy || isSaving || hasFailed}
+        onClick={() => run(finish)}
+      >
+        {t('attempt.finish')}
+      </button>
     </>
   )
 }

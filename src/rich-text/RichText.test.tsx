@@ -24,6 +24,13 @@ test.each([
   expect(container.querySelector('[style*="url"]')).toBeNull()
 })
 
+test('a formula cannot put its own class on the page', () => {
+  const { container } = render(
+    <RichText source={'$\\csname class\\endcsname{formula-editor}{x}$'} />,
+  )
+  expect(container.querySelector('.formula-editor')).toBeNull()
+})
+
 test.each(samples)('sample is valid: %s', (latex) => {
   expect(formulaError(latex)).toBeNull()
   const { container } = render(<RichText source={`$${latex}$`} />)
@@ -41,4 +48,5 @@ test.each([
   ['\\text{$x$}', 'invalid'],
   ['\\left\\{x\\right\\}', null],
   ['\\href{x}{y}', 'forbidden'],
+  ['\\csname class\\endcsname{a}{x}', 'forbidden'],
 ])('formulaError(%s) is %s', (latex, error) => expect(formulaError(latex)).toBe(error))

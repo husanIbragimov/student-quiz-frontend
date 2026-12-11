@@ -1,13 +1,17 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Broken, ErrorBoundary } from '../components/ErrorBoundary'
+import { Loading } from '../components/ui'
+import { useBack } from '../telegram/back'
 import 'mathlive/fonts.css'
 import 'mathlive/static.css'
 import { domToParts, formulaNode, partsToNodes } from './dom'
 import { parse, serialize } from './parse'
 import './rich-text.css'
 
-// MathLive is big: it is loaded when the first formula is written.
-const FormulaEditor = lazy(() => import('./FormulaEditor'))
+// MathLive is big: it is loaded apart, when there is something to write in.
+const loadEditor = () => import('./FormulaEditor')
+const FormulaEditor = lazy(loadEditor)
 
 type Props = { value: string; onChange: (value: string) => void; label: string }
 
@@ -25,6 +29,10 @@ export function RichTextInput({ value, onChange, label }: Props) {
     shown.current = value
     caret.current = null
   }, [value])
+
+  useEffect(() => {
+    loadEditor().catch(() => {}) // in advance; a failure shows when the editor opens
+  }, [])
 
   function emit() {
     shown.current = serialize(domToParts(box.current!))
@@ -93,14 +101,35 @@ export function RichTextInput({ value, onChange, label }: Props) {
         ƒx
       </button>
       {editing && (
-        <Suspense>
+        <EditorLayer onCancel={() => setEditing(null)}>
           <FormulaEditor
             initial={editing.chip?.dataset.latex ?? ''}
             onDone={saveFormula}
             onCancel={() => setEditing(null)}
           />
-        </Suspense>
+        </EditorLayer>
       )}
     </div>
+  )
+}
+
+function EditorLayer({ onCancel, children }: { onCancel: () => void; children: ReactNode }) {
+  const { t } = useTranslation()
+  useBack(onCancel)
+
+  const layer = (content: ReactNode) => (
+    <div className="formula-editor">
+      <header>
+        <button type="button" onClick={onCancel}>
+          {t('common.cancel')}
+        </button>
+      </header>
+      {content}
+    </div>
+  )
+  return (
+    <ErrorBoundary fallback={layer(<Broken />)}>
+      <Suspense fallback={layer(<Loading />)}>{children}</Suspense>
+    </ErrorBoundary>
   )
 }

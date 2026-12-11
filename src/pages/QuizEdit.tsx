@@ -8,6 +8,7 @@ import type { MyQuiz, QuizDetail, Visibility } from '../api/types'
 import { Async, ErrorBox, Segments, useAction, useUnsaved } from '../components/ui'
 import { RichText } from '../rich-text/RichText'
 import { confirm, share } from '../telegram/telegram'
+import { useAutosave } from './useAutosave'
 
 type Settings = {
   title: string
@@ -28,17 +29,35 @@ export function NewQuiz() {
   const client = useQueryClient()
   const navigate = useNavigate()
 
-  async function create(settings: Settings) {
-    const quiz = await api<MyQuiz>('POST', '/quizzes', settings)
+  const { busy, error, run } = useAction()
+  const [form, setForm] = useState<Settings>({
+    title: '',
+    description: '',
+    category_id: null,
+    visibility: 'link',
+  })
+
+  async function create() {
+    const quiz = await api<MyQuiz>('POST', '/quizzes', form)
     void client.invalidateQueries({ queryKey: ['my'] })
     navigate(`/quizzes/${quiz.id}`, { replace: true })
   }
 
-  const empty: Settings = { title: '', description: '', category_id: null, visibility: 'link' }
   return (
     <>
       <h1>{t('my.new')}</h1>
-      <SettingsForm initial={empty} button={t('edit.create')} onSave={create} />
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          void run(create)
+        }}
+      >
+        <SettingsFields value={form} onChange={setForm} />
+        {error != null && <ErrorBox error={error} />}
+        <button type="submit" className="primary" disabled={busy || !form.title.trim()}>
+          {t('edit.create')}
+        </button>
+      </form>
     </>
   )
 }
@@ -65,12 +84,22 @@ function Editor({ quiz }: { quiz: QuizDetail }) {
       client.invalidateQueries({ queryKey: ['quiz', quiz.code] }),
     ])
 
-  async function saveSettings(settings: Settings) {
+  const { title, description, category_id, visibility } = quiz
+  const [form, setForm] = useState<Settings>({ title, description, category_id, visibility })
+  const autosave = useAutosave<Settings>(async (settings) => {
     await api('PATCH', path, settings)
     await refresh()
+  })
+  useUnsaved(autosave.status === 'failed')
+
+  function change(settings: Settings) {
+    setForm(settings)
+    if (settings.title.trim()) autosave.schedule(settings)
+    else autosave.cancel()
   }
 
   async function publish() {
+    await autosave.flush()
     await api('POST', `${path}/publish`)
     await refresh()
   }
@@ -160,7 +189,16 @@ function Editor({ quiz }: { quiz: QuizDetail }) {
       </Link>
 
       <h2>{t('edit.settings')}</h2>
-      <SettingsForm initial={quiz} button={t('common.save')} onSave={saveSettings} />
+      <form onSubmit={(event) => event.preventDefault()}>
+        <SettingsFields value={form} onChange={change} />
+      </form>
+      {autosave.error != null && (
+        <ErrorBox error={autosave.error} onRetry={() => autosave.flush().catch(() => {})} />
+      )}
+      <p className="muted saving" role="status">
+        {autosave.status === 'saving' && t('common.saving')}
+        {autosave.status === 'saved' && `✓ ${t('edit.saved')}`}
+      </p>
       <button type="button" className="danger" disabled={busy} onClick={() => run(remove)}>
         {t('edit.deleteQuiz')}
       </button>
@@ -168,36 +206,14 @@ function Editor({ quiz }: { quiz: QuizDetail }) {
   )
 }
 
-function SettingsForm(props: {
-  initial: Settings
-  button: string
-  onSave: (settings: Settings) => Promise<void>
-}) {
+function SettingsFields(props: { value: Settings; onChange: (value: Settings) => void }) {
   const { t } = useTranslation()
   const categories = useCategories()
-  const { busy, error, run } = useAction()
-  const { title, description, category_id, visibility } = props.initial
-  const [form, setForm] = useState<Settings>({ title, description, category_id, visibility })
-  const [saved, setSaved] = useState(false)
-  const [dirty, setDirty] = useState(false)
-  useUnsaved(dirty)
-
-  function change(changes: Partial<Settings>) {
-    setForm({ ...form, ...changes })
-    setSaved(false)
-    setDirty(true)
-  }
+  const form = props.value
+  const change = (changes: Partial<Settings>) => props.onChange({ ...form, ...changes })
 
   return (
-    <form
-      onSubmit={async (event) => {
-        event.preventDefault()
-        if (await run(() => props.onSave({ ...form, title: form.title.trim() }))) {
-          setSaved(true)
-          setDirty(false)
-        }
-      }}
-    >
+    <>
       <label>
         {t('edit.title')}
         <input
@@ -244,10 +260,6 @@ function SettingsForm(props: {
         ]}
         onChange={(value) => change({ visibility: value })}
       />
-      {error != null && <ErrorBox error={error} />}
-      <button type="submit" disabled={busy || !form.title.trim()}>
-        {busy ? t('common.saving') : saved ? `✓ ${t('edit.saved')}` : props.button}
-      </button>
-    </form>
+    </>
   )
 }

@@ -17,7 +17,9 @@
     "copy": "Copy",
     "copied": "Copied",
     "unsaved": "Your changes are not saved. Leave?",
-    "home": "Home"
+    "home": "Home",
+    "broken": "Could not load. Check the internet and reload",
+    "reload": "Reload"
   },
   "telegram": {
     "title": "Open in Telegram",
@@ -76,7 +78,9 @@
     "removeOption": "Remove option {{n}}",
     "addImage": "Add a picture",
     "removeImage": "Remove the picture",
-    "uploading": "Uploading…"
+    "uploading": "Uploading…",
+    "restored": "Your unsaved changes were restored.",
+    "discard": "Discard them"
   },
   "problems": {
     "empty_question": "the question is empty",
@@ -94,7 +98,9 @@
     "notSaved": "Not saved. Sending again…",
     "unanswered": "Unanswered questions: {{n}}. Finish anyway?",
     "finishSure": "Finish the quiz?",
-    "image": "Picture"
+    "image": "Picture",
+    "signedOut": "Your answers are kept on the phone. To send them, close the app and open it from the bot again",
+    "question": "Question {{n}}"
   },
   "result": {
     "grade": "Grade",

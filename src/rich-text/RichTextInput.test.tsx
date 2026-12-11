@@ -3,9 +3,10 @@ import { expect, test, vi } from 'vitest'
 import { RichTextInput } from './RichTextInput'
 
 vi.mock('./FormulaEditor', () => ({
-  default: (props: { initial: string; onDone: (latex: string) => void }) => (
-    <button onClick={() => props.onDone('y^3')}>done:{props.initial}</button>
-  ),
+  default: (props: { initial: string; onDone: (latex: string) => void }) => {
+    if (props.initial === 'boom') throw new Error('chunk failed')
+    return <button onClick={() => props.onDone('y^3')}>done:{props.initial}</button>
+  },
 }))
 
 test('typing changes the value', () => {
@@ -40,4 +41,15 @@ test('keeps line breaks the browser adds as elements', () => {
   box.innerHTML = 'bir<div>ikki</div><div><br></div><div>uch</div>'
   fireEvent.input(box)
   expect(onChange).toHaveBeenLastCalledWith('bir\nikki\n\nuch')
+})
+
+test('the text stays when the editor cannot be loaded', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const onChange = vi.fn()
+  const { container } = render(<RichTextInput value="matn $boom$" onChange={onChange} label="Savol" />)
+  fireEvent.click(container.querySelector('[data-latex]')!)
+  expect(await screen.findByRole('alert')).toBeTruthy()
+  fireEvent.click(screen.getByText('Bekor qilish'))
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(screen.getByRole('textbox').textContent).toContain('matn')
 })

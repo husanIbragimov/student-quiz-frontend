@@ -17,6 +17,12 @@ test.each(layouts.map((layout) => [layout.label, layout] as const))(
   },
 )
 
+test('the space bar inserts a space', () => {
+  const spaces = layouts.flatMap(rowsOf).flat().filter((key) => typeof key !== 'string' && key.label === ' ')
+  expect(spaces).toHaveLength(layouts.length)
+  for (const key of spaces) expect(key).toHaveProperty('insert', '\\;')
+})
+
 test('every key inserts valid LaTeX', () => {
   for (const key of layouts.flatMap(rowsOf).flat()) {
     if (typeof key !== 'string' && key.command) continue
