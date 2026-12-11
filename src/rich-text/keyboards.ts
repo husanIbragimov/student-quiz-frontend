@@ -2,15 +2,29 @@ import type { VirtualKeyboardKeycap, VirtualKeyboardLayout } from 'mathlive'
 
 type Key = string | Partial<VirtualKeyboardKeycap>
 
-const DELETE: Key = { label: '⌫', command: ['performWithFeedback', 'deleteBackward'], class: 'action', width: 1.5 }
-const LEFT: Key = { label: '←', command: ['performWithFeedback', 'moveToPreviousChar'], class: 'action' }
-const RIGHT: Key = { label: '→', command: ['performWithFeedback', 'moveToNextChar'], class: 'action' }
+const LEFT: Key = { label: '←', command: ['performWithFeedback', 'moveToPreviousChar'], class: 'action', width: 1.5 }
+const RIGHT: Key = { label: '→', command: ['performWithFeedback', 'moveToNextChar'], class: 'action', width: 1.5 }
+const DELETE: Key = { label: '⌫', command: ['performWithFeedback', 'deleteBackward'], class: 'action', width: 2 }
+const SPACE: Key = { label: ' ', insert: '\;', width: 5 }
 
 const DIGITS: Key[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
 
 /** A key that shows `latex` and inserts `insert`: #0 is the selection, #? an empty place. */
 const key = (latex: string, insert: string): Key => ({ latex, insert })
 
+/** Tall formulas need smaller labels to fit on a key. */
+const tall = (latex: string, insert: string): Key => ({ latex, insert, class: 'small' })
+
+const element = (symbol: string): Key => key(`\\mathrm{${symbol}}`, `\\mathrm{${symbol}}`)
+
+const FRACTION = tall('\\frac{a}{b}', '\\frac{#0}{#?}')
+const ROOT = key('\\sqrt{x}', '\\sqrt{#0}')
+const POWER = key('x^n', '#@^{#?}')
+const INDEX = key('x_n', '#@_{#?}')
+
+const BOTTOM: Key[] = [LEFT, RIGHT, SPACE, DELETE]
+
+// Like a phone keyboard: every layout has five rows, every row is ten keys wide.
 export const keyboards: (VirtualKeyboardLayout | 'alphabetic' | 'greek')[] = [
   {
     label: 'Algebra',
@@ -18,11 +32,11 @@ export const keyboards: (VirtualKeyboardLayout | 'alphabetic' | 'greek')[] = [
       DIGITS,
       ['+', '-', '\\times', '\\div', '=', '(', ')', ',', 'x', 'y'],
       [
-        key('\\frac{a}{b}', '\\frac{#0}{#?}'),
-        key('\\sqrt{x}', '\\sqrt{#0}'),
-        key('\\sqrt[n]{x}', '\\sqrt[#?]{#0}'),
-        key('x^n', '#@^{#?}'),
-        key('x_n', '#@_{#?}'),
+        FRACTION,
+        ROOT,
+        tall('\\sqrt[n]{x}', '\\sqrt[#?]{#0}'),
+        POWER,
+        INDEX,
         key('|x|', '\\left|#0\\right|'),
         '<',
         '>',
@@ -34,98 +48,99 @@ export const keyboards: (VirtualKeyboardLayout | 'alphabetic' | 'greek')[] = [
         '\\ne',
         '\\approx',
         '\\cdot',
-        key('\\log_a', '\\log_{#?}'),
-        key('\\{_y^x', '\\begin{cases}#?\\\\#?\\end{cases}'),
-        LEFT,
-        RIGHT,
-        DELETE,
+        tall('\\log_a', '\\log_{#?}'),
+        tall('\\begin{cases}x\\\\y\\end{cases}', '\\begin{cases}#?\\\\#?\\end{cases}'),
+        'a',
+        'b',
+        'n',
+        '\\%',
       ],
+      BOTTOM,
     ],
   },
   {
     label: 'Analiz',
     rows: [
       [
-        key('\\int', '\\int #?\\,dx'),
-        key('\\int_a^b', '\\int_{#?}^{#?}#?\\,dx'),
-        key('\\iint', '\\iint_{#?}#?\\,dx\\,dy'),
-        key('\\oint', '\\oint_{#?}#?'),
-        key('\\sum', '\\sum_{#?}^{#?}'),
-        key('\\prod', '\\prod_{#?}^{#?}'),
+        tall('\\int', '\\int #?\\,dx'),
+        tall('\\int_a^b', '\\int_{#?}^{#?}#?\\,dx'),
+        tall('\\iint', '\\iint_{#?}#?\\,dx\\,dy'),
+        tall('\\oint', '\\oint_{#?}#?'),
+        tall('\\sum', '\\sum_{#?}^{#?}'),
+        tall('\\prod', '\\prod_{#?}^{#?}'),
         key('\\lim', '\\lim_{#?\\to #?}'),
         '\\infty',
-      ],
-      [
-        key("f'", "f'\\left(x\\right)"),
-        key('\\frac{d}{dx}', '\\frac{d#?}{d#?}'),
-        key('\\frac{\\partial}{\\partial x}', '\\frac{\\partial #?}{\\partial #?}'),
-        '\\partial',
-        '\\nabla',
         '\\to',
-        'e',
         '\\pi',
       ],
       [
+        key("f'", "f'\\left(x\\right)"),
+        tall('\\frac{d}{dx}', '\\frac{d#?}{d#?}'),
+        tall('\\frac{\\partial}{\\partial x}', '\\frac{\\partial #?}{\\partial #?}'),
+        '\\partial',
+        '\\nabla',
         '\\sin',
         '\\cos',
         key('\\tg', '\\operatorname{tg}'),
         key('\\ctg', '\\operatorname{ctg}'),
         '\\ln',
-        '\\in',
-        '\\cup',
-        '\\cap',
       ],
       [
-        key('\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}', '\\begin{pmatrix}#?&#?\\\\#?&#?\\end{pmatrix}'),
-        key('3{\\times}3', '\\begin{pmatrix}#?&#?&#?\\\\#?&#?&#?\\\\#?&#?&#?\\end{pmatrix}'),
+        tall('2{\\times}2', '\\begin{pmatrix}#?&#?\\\\#?&#?\\end{pmatrix}'),
+        tall('3{\\times}3', '\\begin{pmatrix}#?&#?&#?\\\\#?&#?&#?\\\\#?&#?&#?\\end{pmatrix}'),
         key('|A|', '\\begin{vmatrix}#?&#?\\\\#?&#?\\end{vmatrix}'),
         '\\forall',
         '\\exists',
-        LEFT,
-        RIGHT,
-        DELETE,
+        '\\in',
+        '\\notin',
+        '\\cup',
+        '\\cap',
+        '\\emptyset',
       ],
+      ['x', 'y', 'n', 'e', '+', '-', '=', '(', ')', POWER],
+      BOTTOM,
     ],
   },
   {
     label: 'Geometriya',
     rows: [
       ['A', 'B', 'C', 'D', 'a', 'b', 'c', 'h', 'r', 'S'],
-      ['\\angle', '\\triangle', '\\perp', '\\parallel', '\\sim', '\\cong', key('x^\\circ', '#@^{\\circ}'), '\\square'],
+      ['\\angle', '\\triangle', '\\perp', '\\parallel', '\\sim', '\\cong', key('x^\\circ', '#@^{\\circ}'), '\\square', '\\odot', '\\pi'],
       [
         key('\\vec{a}', '\\vec{#0}'),
-        key('\\overrightarrow{AB}', '\\overrightarrow{#0}'),
-        key('\\overline{AB}', '\\overline{#0}'),
-        key('\\widehat{AB}', '\\widehat{#0}'),
+        tall('\\overrightarrow{AB}', '\\overrightarrow{#0}'),
+        tall('\\overline{AB}', '\\overline{#0}'),
+        tall('\\widehat{AB}', '\\widehat{#0}'),
         '\\alpha',
         '\\beta',
         '\\gamma',
         '\\varphi',
-        '\\pi',
+        '\\sin',
+        '\\cos',
       ],
-      [key('\\frac{a}{b}', '\\frac{#0}{#?}'), key('\\sqrt{x}', '\\sqrt{#0}'), key('x^n', '#@^{#?}'), '=', '\\cdot', LEFT, RIGHT, DELETE],
+      [FRACTION, ROOT, POWER, INDEX, '+', '-', '=', '\\cdot', '(', ')'],
+      BOTTOM,
     ],
   },
   {
     label: 'Kimyo',
     rows: [
-      ['H', 'C', 'N', 'O', 'S', 'P', 'F', 'K', 'I', 'B'].map((e) => key(`\\mathrm{${e}}`, `\\mathrm{${e}}`)),
-      ['Na', 'Ca', 'Mg', 'Al', 'Fe', 'Cu', 'Zn', 'Ag', 'Cl', 'Br'].map((e) =>
-        key(`\\mathrm{${e}}`, `\\mathrm{${e}}`),
-      ),
+      ['H', 'C', 'N', 'O', 'S', 'P', 'F', 'K', 'I', 'B'].map(element),
+      ['Na', 'Ca', 'Mg', 'Al', 'Fe', 'Cu', 'Zn', 'Ag', 'Cl', 'Br'].map(element),
       DIGITS,
       [
-        key('x_n', '#@_{#?}'),
+        INDEX,
         key('x^{+}', '#@^{#?+}'),
         key('x^{-}', '#@^{#?-}'),
         '+',
         '\\rightarrow',
         '\\rightleftharpoons',
-        key('\\xrightarrow{t}', '\\xrightarrow{#?}'),
         '\\uparrow',
         '\\downarrow',
+        '(',
+        ')',
       ],
-      ['(', ')', '\\cdot', '\\Delta', LEFT, RIGHT, DELETE],
+      [LEFT, RIGHT, tall('\\xrightarrow{t}', '\\xrightarrow{#?}'), '\\Delta', '\\cdot', { ...SPACE, width: 2 }, DELETE],
     ],
   },
   'alphabetic',

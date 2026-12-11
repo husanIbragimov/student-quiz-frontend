@@ -1,3 +1,4 @@
+:root { color-scheme: light dark; } /* follow the phone */
 .rich-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .formula {
   display: inline-block;
@@ -25,12 +26,33 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  padding: 12px;
+  padding: 8px 16px;
   background: Canvas;
   color: CanvasText;
 }
-.formula-editor header { display: flex; justify-content: space-between; margin-bottom: 12px; }
-.formula-editor header button { min-height: 44px; }
-.formula-editor math-field, .formula-editor textarea { display: block; width: 100%; font-size: 22px; }
+.formula-editor header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.formula-editor header button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--ios-blue);
+  font: 17px -apple-system, system-ui, sans-serif;
+}
+.formula-editor header button:last-child { font-weight: 600; }
+.formula-editor header button:disabled { opacity: 0.35; }
+.formula-editor math-field, .formula-editor textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 12px;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: 24px;
+}
+.formula-editor math-field:focus-within, .formula-editor textarea:focus { border-color: var(--ios-blue); }
 .formula-editor math-field::part(menu-toggle), .formula-editor math-field::part(virtual-keyboard-toggle) { display: none; }
-body { --keyboard-zindex: 200; }

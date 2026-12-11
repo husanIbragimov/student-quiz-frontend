@@ -1,0 +1,77 @@
+/* MathLive's keyboard, made to look and sit like the one of an iPhone. */
+body {
+  --ios-blue: #007aff;
+  --keyboard-zindex: 200;
+  --keyboard-background: #d1d4da;
+  --keyboard-padding-horizontal: 3px;
+  --keyboard-padding-top: 6px;
+  /* Telegram knows how much the home indicator takes. */
+  --keyboard-padding-bottom: max(var(--tg-safe-area-inset-bottom, 0px), 8px);
+  --keyboard-toolbar-text: #3c3c43;
+  --keyboard-toolbar-text-active: #000;
+  --keyboard-toolbar-background-hover: transparent;
+  --keyboard-toolbar-background-selected: #fff;
+
+  --keycap-height: 42px;
+  --keycap-max-width: 62px;
+  --keycap-gap: 6px;
+  --keycap-font-size: 18px;
+  --keycap-small-font-size: 13px;
+  --keycap-background: #fff;
+  --keycap-background-hover: #fff;
+  --keycap-background-pressed: #abb0ba;
+  --keycap-text: #000;
+  --keycap-text-pressed: #000;
+  --keycap-border: transparent;
+  --keycap-border-bottom: transparent;
+  --keycap-secondary-background: #abb0ba;
+  --keycap-secondary-background-hover: #abb0ba;
+  --keycap-secondary-text: #000;
+  --keycap-secondary-border: transparent;
+  --keycap-secondary-border-bottom: transparent;
+  --keycap-shadow-color: #898a8d;
+}
+/* Only Safari on iPhone and iPad knows this property. The screen there has round corners and
+   a home indicator, and inside Telegram the safe area may be reported as zero. */
+@supports (-webkit-touch-callout: none) {
+  body { --keyboard-padding-bottom: max(var(--tg-safe-area-inset-bottom, 0px), 40px); }
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    --ios-blue: #0a84ff;
+    --keyboard-background: #2b2b2d;
+    --keyboard-toolbar-text: #d0d0d4;
+    --keyboard-toolbar-text-active: #fff;
+    --keyboard-toolbar-background-selected: #636366;
+    --keycap-background: #6b6b6e;
+    --keycap-background-hover: #6b6b6e;
+    --keycap-background-pressed: #464649;
+    --keycap-text: #fff;
+    --keycap-text-pressed: #fff;
+    --keycap-secondary-background: #464649;
+    --keycap-secondary-background-hover: #464649;
+    --keycap-secondary-text: #fff;
+    --keycap-shadow-color: #1a1a1b;
+  }
+}
+body > .ML__keyboard .MLK__keycap, body > .ML__keyboard .MLK__row .action {
+  border-radius: 5px;
+  box-shadow: 0 1px 0 var(--keycap-shadow-color);
+}
+body > .ML__keyboard .MLK__row .action { padding: 0; font-size: 20px; font-weight: 400; }
+body > .ML__keyboard .MLK__rows { --_keycap-gap: 6px; row-gap: 9px; margin-bottom: 4px; }
+body > .ML__keyboard .MLK__row > .w50 { padding-top: 0; }
+
+/* Subjects: a segmented control. */
+body > .ML__keyboard .MLK__toolbar { min-height: 40px; }
+body > .ML__keyboard .MLK__toolbar > .left { width: 100%; justify-content: space-between; }
+body > .ML__keyboard .MLK__toolbar > .right { display: none; }
+body > .ML__keyboard .MLK__toolbar > div > div {
+  min-width: 0;
+  min-height: 30px;
+  margin: 0 0 8px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 7px;
+  font-size: 15px;
+}

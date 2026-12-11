@@ -1,6 +1,7 @@
 import { initVirtualKeyboardInCurrentBrowsingContext, MathfieldElement } from 'mathlive'
 import { useEffect, useRef, useState } from 'react'
 import { formulaError, formulaHtml } from './formula'
+import './keyboard.css'
 import { keyboards } from './keyboards'
 
 // Fonts come from fonts.css; key sounds are not needed.
@@ -28,9 +29,21 @@ export default function FormulaEditor({ initial, onDone, onCancel }: Props) {
     keyboard.layouts = keyboards
     keyboard.editToolbar = 'none' // no room for it on a phone
     field.focus()
-    keyboard.show({ animate: false })
+    keyboard.show({ animate: true })
+
+    // Keys type nowhere while the field has no focus, so it always takes the focus back:
+    // after a tap beside it, and after coming back to the app.
+    const keepFocus = () => {
+      if (field.isConnected && document.hasFocus() && !field.hasFocus()) field.focus()
+    }
+    const keepFocusSoon = () => setTimeout(keepFocus)
+    field.addEventListener('blur', keepFocusSoon)
+    window.addEventListener('focus', keepFocusSoon)
+    const firstTry = setTimeout(keepFocus, 300) // the keyboard's animation may steal it
     return () => {
-      keyboard.hide({ animate: false })
+      clearTimeout(firstTry)
+      window.removeEventListener('focus', keepFocusSoon)
+      keyboard.hide({ animate: true })
       field.remove()
     }
     // Only switching the mode rebuilds the field; `latex` is its starting value.
