@@ -1,0 +1,15 @@
+# Node is not needed on the computer: everything runs in Docker. See the Makefile.
+name: student-quiz-frontend
+
+services:
+  app:
+    image: node:24-alpine
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /app
+    environment:
+      HOME: /tmp
+      BACKEND_URL: http://host.docker.internal:8000
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: [".:/app"]
+    ports: ["127.0.0.1:3000:3000"]
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
