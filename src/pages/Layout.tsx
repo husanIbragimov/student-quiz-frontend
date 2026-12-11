@@ -16,7 +16,9 @@ export function Layout() {
   const { pathname } = useLocation()
   const isTab = TABS.some(([path]) => path === pathname)
   useBackButton(!isTab)
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <>
