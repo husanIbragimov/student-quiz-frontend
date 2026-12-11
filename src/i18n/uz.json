@@ -1,0 +1,175 @@
+{
+  "tabs": {
+    "global": "Global",
+    "my": "Testlarim",
+    "history": "Tarix",
+    "profile": "Profil"
+  },
+  "common": {
+    "loading": "Yuklanmoqda…",
+    "retry": "Qayta urinish",
+    "more": "Yana ko‘rsatish",
+    "cancel": "Bekor qilish",
+    "save": "Saqlash",
+    "saving": "Saqlanmoqda…",
+    "delete": "O‘chirish",
+    "share": "Ulashish",
+    "copy": "Nusxa olish",
+    "copied": "Nusxa olindi",
+    "unsaved": "O‘zgarishlar saqlanmadi. Chiqasizmi?",
+    "home": "Bosh sahifa"
+  },
+  "telegram": {
+    "title": "Telegramda oching",
+    "text": "Bu ilova faqat Telegram ichida ishlaydi. Botni ochib, “Ilovani ochish” tugmasini bosing."
+  },
+  "quiz": {
+    "search": "Test qidirish",
+    "all": "Hamma fanlar",
+    "nothing": "Hech narsa topilmadi",
+    "noneYet": "Hali ochiq test yo‘q. Birinchi bo‘lib test tuzing!",
+    "questions": "Savollar: {{n}}",
+    "author": "Muallif: {{name}}",
+    "start": "Boshlash",
+    "notFound": "Test topilmadi",
+    "notFoundText": "Muallif testni o‘chirgan yoki hali chop etmagan bo‘lishi mumkin.",
+    "edit": "Tahrirlash"
+  },
+  "my": {
+    "new": "Yangi test",
+    "empty": "Hali test tuzmagansiz",
+    "draft": "Qoralama",
+    "hidden": "Admin yashirgan"
+  },
+  "edit": {
+    "title": "Test nomi",
+    "description": "Tavsif (ixtiyoriy)",
+    "category": "Fan",
+    "noCategory": "Tanlanmagan",
+    "visibility": "Kim ocha oladi",
+    "link": "Faqat havola orqali",
+    "public": "Hammaga ochiq",
+    "create": "Yaratish",
+    "questions": "Savollar",
+    "addQuestion": "Savol qo‘shish",
+    "publish": "Chop etish",
+    "published": "Chop etilgan",
+    "notReady": "Chop etish uchun belgilangan savollarni to‘ldiring.",
+    "noQuestions": "Kamida bitta savol qo‘shing.",
+    "deleteQuiz": "Testni o‘chirish",
+    "deleteQuizSure": "Test o‘chirilsinmi? Havolasi ishlamay qoladi.",
+    "deleteQuestion": "Savolni o‘chirish",
+    "deleteQuestionSure": "Savol o‘chirilsinmi?",
+    "up": "Yuqoriga",
+    "down": "Pastga",
+    "settings": "Sozlamalar",
+    "saved": "Saqlandi",
+    "noText": "(matnsiz)"
+  },
+  "question": {
+    "text": "Savol",
+    "options": "Variantlar",
+    "option": "Variant {{n}}",
+    "hint": "To‘g‘ri javob(lar)ni belgilang",
+    "correct": "{{n}}-variant to‘g‘ri",
+    "addOption": "Variant qo‘shish",
+    "removeOption": "{{n}}-variantni o‘chirish",
+    "addImage": "Rasm qo‘shish",
+    "removeImage": "Rasmni olib tashlash",
+    "uploading": "Rasm yuklanmoqda…"
+  },
+  "problems": {
+    "empty_question": "savol bo‘sh",
+    "few_options": "kamida 2 variant kerak",
+    "empty_option": "bo‘sh variant bor",
+    "no_correct_option": "to‘g‘ri javob belgilanmagan"
+  },
+  "attempt": {
+    "progress": "{{n}} / {{total}}",
+    "multiple": "Bir nechta javob",
+    "back": "Orqaga",
+    "next": "Keyingi",
+    "finish": "Yakunlash",
+    "saving": "Saqlanmoqda…",
+    "notSaved": "Saqlanmadi. Qayta yuborilmoqda…",
+    "unanswered": "{{n}} ta savolga javob bermadingiz. Baribir yakunlaysizmi?",
+    "finishSure": "Test yakunlansinmi?",
+    "image": "Rasm"
+  },
+  "result": {
+    "grade": "Baho",
+    "rate": "Testni baholang",
+    "star": "{{n}} yulduz",
+    "again": "Qayta yechish",
+    "mistakes": "Xatolarim",
+    "allAnswers": "Hamma javoblar",
+    "noMistakes": "Xato yo‘q, ajoyib!",
+    "right": "to‘g‘ri javob",
+    "yours": "sizning javobingiz",
+    "noAnswer": "Javob bermagansiz"
+  },
+  "history": {
+    "empty": "Hali test yechmagansiz",
+    "inProgress": "Davom etmoqda"
+  },
+  "profile": {
+    "language": "Til",
+    "theme": "Mavzu",
+    "system": "Tizim",
+    "light": "Yorug‘",
+    "dark": "Qorong‘i",
+    "invite": "Do‘stlarni taklif qilish",
+    "invited": "Taklif qilganlarim: {{n}}",
+    "inviteText": "Test tuzamiz va yechamiz!",
+    "guide": "Qanday ishlaydi",
+    "terms": "Foydalanish shartlari",
+    "privacy": "Maxfiylik siyosati",
+    "admin": "Admin bo‘limi"
+  },
+  "admin": {
+    "pages": "Sahifalar",
+    "categories": "Fanlar",
+    "quizzes": "Testlar",
+    "newPage": "Yangi qo‘llanma bo‘limi",
+    "position": "Tartib raqami",
+    "pageTitle": "Sarlavha",
+    "pageBody": "Matn (Markdown)",
+    "newCategory": "Yangi fan",
+    "add": "Qo‘shish",
+    "hide": "Yashirish",
+    "show": "Ko‘rsatish",
+    "deleteSure": "O‘chirilsinmi?"
+  },
+  "formula": {
+    "title": "Formula",
+    "insert": "Formula qo‘shish",
+    "done": "Tayyor",
+    "keyboard": "Klaviatura",
+    "incomplete": "Bo‘sh joylarni to‘ldiring",
+    "invalid": "Formulada xato bor"
+  },
+  "keyboard": {
+    "algebra": "Algebra",
+    "analysis": "Analiz",
+    "geometry": "Geometriya",
+    "chemistry": "Kimyo"
+  },
+  "errors": {
+    "network": "Internet bilan aloqa yo‘q",
+    "server_error": "Serverda xatolik. Birozdan keyin urinib ko‘ring",
+    "service_unavailable": "Xizmat vaqtincha ishlamayapti",
+    "too_many_requests": "Juda ko‘p so‘rov. Bir daqiqa kuting",
+    "invalid_init_data": "Ilovani yopib, botdan qayta oching",
+    "user_inactive": "Hisobingiz to‘xtatilgan",
+    "quiz_not_found": "Test topilmadi",
+    "question_not_found": "Savol topilmadi",
+    "attempt_not_found": "Natija topilmadi",
+    "quiz_not_ready": "Savolda matn, kamida ikki variant va to‘g‘ri javob bo‘lishi kerak",
+    "too_many_questions": "Bitta testda ko‘pi bilan 200 savol bo‘ladi",
+    "invalid_file": "Rasm JPG, PNG yoki WEBP bo‘lsin va 20 MB dan oshmasin",
+    "invalid_input": "Kiritilgan ma’lumotda xato bor",
+    "conflict": "Bunday yozuv bor yoki u ishlatilmoqda",
+    "image_not_found": "Rasm topilmadi, qayta yuklang",
+    "unknown": "Xatolik yuz berdi. Qayta urinib ko‘ring"
+  }
+}

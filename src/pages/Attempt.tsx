@@ -1,0 +1,131 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useParams } from 'react-router'
+import { api } from '../api/client'
+import type { Attempt, AttemptInProgress, AttemptResult } from '../api/types'
+import { Async, ErrorBox, Picture, useAction, useUnsaved } from '../components/ui'
+import { RichText } from '../rich-text/RichText'
+import { confirm } from '../telegram/telegram'
+import { Result } from './Result'
+import { useAnswers } from './useAnswers'
+
+export function AttemptPage() {
+  const { attemptId = '' } = useParams()
+  const attempt = useQuery({
+    queryKey: ['attempt', Number(attemptId)],
+    queryFn: () => api<Attempt>('GET', `/attempts/${attemptId}`),
+    staleTime: 0,
+    // Coming back to the app must not replace what is being answered.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
+  return (
+    <Async query={attempt}>
+      {(data) =>
+        data.status === 'finished' ? (
+          <Result key={data.id} result={data} />
+        ) : (
+          <Solve key={data.id} attempt={data} />
+        )
+      }
+    </Async>
+  )
+}
+
+export function Solve({ attempt }: { attempt: AttemptInProgress }) {
+  const { t } = useTranslation()
+  const client = useQueryClient()
+  const { busy, error, run } = useAction()
+  const key = ['attempt', attempt.id]
+  const { answers, choose, isSaving, hasFailed } = useAnswers(attempt.id, attempt.answers, {
+    // Remembered for coming back to this page.
+    saved: (questionId, ids) =>
+      client.setQueryData<Attempt>(key, (old) =>
+        old && { ...old, answers: { ...old.answers, [questionId]: ids } },
+      ),
+    rejected: () => void client.invalidateQueries({ queryKey: key }),
+  })
+  useUnsaved(isSaving || hasFailed)
+  const total = attempt.questions.length
+  const isAnswered = (id: number) => (answers[id]?.length ?? 0) > 0
+  // Continue from the first question without an answer.
+  const [index, setIndex] = useState(() =>
+    Math.max(0, attempt.questions.findIndex(({ id }) => !isAnswered(id))),
+  )
+  const question = attempt.questions[index]
+  const chosen = answers[question.id] ?? []
+
+  function toggle(optionId: number) {
+    if (!question.multiple) choose(question.id, [optionId])
+    else if (chosen.includes(optionId)) choose(question.id, chosen.filter((id) => id !== optionId))
+    else choose(question.id, [...chosen, optionId])
+  }
+
+  async function finish() {
+    const n = attempt.questions.filter(({ id }) => !isAnswered(id)).length
+    const sure = n > 0 ? t('attempt.unanswered', { n }) : t('attempt.finishSure')
+    if (!(await confirm(sure))) return
+    const result = await api<AttemptResult>('POST', `/attempts/${attempt.id}/finish`)
+    client.setQueryData(key, result)
+    void client.invalidateQueries({ queryKey: ['attempts'] })
+  }
+
+  const isLast = index === total - 1
+  return (
+    <>
+      <div className="row muted">
+        <span className="grow">{attempt.quiz_title}</span>
+        <span>{t('attempt.progress', { n: index + 1, total })}</span>
+      </div>
+      <progress value={index + 1} max={total} />
+
+      <div className="question">
+        <RichText source={question.text} />
+        <Picture src={question.image} />
+      </div>
+      {question.multiple && <p className="badge">{t('attempt.multiple')}</p>}
+      <div key={question.id} className="options">
+        {question.options.map((option) => (
+          <label key={option.id} className="card option">
+            <input
+              type={question.multiple ? 'checkbox' : 'radio'}
+              name={`question-${question.id}`}
+              checked={chosen.includes(option.id)}
+              disabled={busy}
+              onChange={() => toggle(option.id)}
+            />
+            <span className="grow">
+              <RichText source={option.text} />
+              <Picture src={option.image} />
+            </span>
+          </label>
+        ))}
+      </div>
+
+      <p className="muted saving" role="status">
+        {hasFailed ? `⚠ ${t('attempt.notSaved')}` : isSaving ? t('attempt.saving') : ''}
+      </p>
+      {error != null && <ErrorBox error={error} />}
+      <div className="row stretch">
+        <button type="button" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+          {t('attempt.back')}
+        </button>
+        {isLast ? (
+          <button
+            type="button"
+            className="primary"
+            disabled={busy || isSaving || hasFailed}
+            onClick={() => run(finish)}
+          >
+            {t('attempt.finish')}
+          </button>
+        ) : (
+          <button type="button" className="primary" onClick={() => setIndex(index + 1)}>
+            {t('attempt.next')}
+          </button>
+        )}
+      </div>
+    </>
+  )
+}

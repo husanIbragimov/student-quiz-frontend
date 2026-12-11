@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import 'mathlive/fonts.css'
 import 'mathlive/static.css'
 import { domToParts, formulaNode, partsToNodes } from './dom'
@@ -11,6 +12,7 @@ const FormulaEditor = lazy(() => import('./FormulaEditor'))
 type Props = { value: string; onChange: (value: string) => void; label: string }
 
 export function RichTextInput({ value, onChange, label }: Props) {
+  const { t } = useTranslation()
   const box = useRef<HTMLDivElement>(null)
   const shown = useRef<string | null>(null) // what the box holds now
   const caret = useRef<Range | null>(null)
@@ -81,6 +83,7 @@ export function RichTextInput({ value, onChange, label }: Props) {
       <button
         type="button"
         className="formula-button"
+        aria-label={t('formula.insert')}
         onMouseDown={(event) => event.preventDefault()} // keeps the caret in the text
         onClick={() => {
           rememberCaret()

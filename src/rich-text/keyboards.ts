@@ -24,10 +24,11 @@ const INDEX = key('x_n', '#@_{#?}')
 
 const BOTTOM: Key[] = [LEFT, RIGHT, SPACE, DELETE]
 
+// Labels are translation keys.
 // Like a phone keyboard: every layout has five rows, every row is ten keys wide.
 export const keyboards: (VirtualKeyboardLayout | 'alphabetic' | 'greek')[] = [
   {
-    label: 'Algebra',
+    label: 'keyboard.algebra',
     rows: [
       DIGITS,
       ['+', '-', '\\times', '\\div', '=', '(', ')', ',', 'x', 'y'],
@@ -59,7 +60,7 @@ export const keyboards: (VirtualKeyboardLayout | 'alphabetic' | 'greek')[] = [
     ],
   },
   {
-    label: 'Analiz',
+    label: 'keyboard.analysis',
     rows: [
       [
         tall('\\int', '\\int #?\\,dx'),
@@ -102,7 +103,7 @@ export const keyboards: (VirtualKeyboardLayout | 'alphabetic' | 'greek')[] = [
     ],
   },
   {
-    label: 'Geometriya',
+    label: 'keyboard.geometry',
     rows: [
       ['A', 'B', 'C', 'D', 'a', 'b', 'c', 'h', 'r', 'S'],
       ['\\angle', '\\triangle', '\\perp', '\\parallel', '\\sim', '\\cong', key('x^\\circ', '#@^{\\circ}'), '\\square', '\\odot', '\\pi'],
@@ -123,7 +124,7 @@ export const keyboards: (VirtualKeyboardLayout | 'alphabetic' | 'greek')[] = [
     ],
   },
   {
-    label: 'Kimyo',
+    label: 'keyboard.chemistry',
     rows: [
       ['H', 'C', 'N', 'O', 'S', 'P', 'F', 'K', 'I', 'B'].map(element),
       ['Na', 'Ca', 'Mg', 'Al', 'Fe', 'Cu', 'Zn', 'Ag', 'Cl', 'Br'].map(element),

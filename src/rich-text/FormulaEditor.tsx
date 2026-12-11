@@ -1,5 +1,6 @@
 import { initVirtualKeyboardInCurrentBrowsingContext, MathfieldElement } from 'mathlive'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formulaError, formulaHtml } from './formula'
 import './keyboard.css'
 import { keyboards } from './keyboards'
@@ -13,6 +14,7 @@ initVirtualKeyboardInCurrentBrowsingContext()
 type Props = { initial: string; onDone: (latex: string) => void; onCancel: () => void }
 
 export default function FormulaEditor({ initial, onDone, onCancel }: Props) {
+  const { t } = useTranslation()
   const holder = useRef<HTMLDivElement>(null)
   const [latex, setLatex] = useState(initial)
   const [mode, setMode] = useState<'visual' | 'latex'>('visual')
@@ -26,7 +28,9 @@ export default function FormulaEditor({ initial, onDone, onCancel }: Props) {
     holder.current!.replaceChildren(field)
 
     const keyboard = window.mathVirtualKeyboard
-    keyboard.layouts = keyboards
+    keyboard.layouts = keyboards.map((layout) =>
+      typeof layout === 'string' ? layout : { ...layout, label: t(layout.label ?? '') },
+    )
     keyboard.editToolbar = 'none' // no room for it on a phone
     field.focus()
     keyboard.show({ animate: true })
@@ -53,16 +57,16 @@ export default function FormulaEditor({ initial, onDone, onCancel }: Props) {
   const error = formulaError(latex)
 
   return (
-    <div className="formula-editor" role="dialog" aria-modal="true" aria-label="Formula">
+    <div className="formula-editor" role="dialog" aria-modal="true" aria-label={t('formula.title')}>
       <header>
         <button type="button" onClick={onCancel}>
-          Bekor qilish
+          {t('common.cancel')}
         </button>
         <button type="button" onClick={() => setMode(mode === 'visual' ? 'latex' : 'visual')}>
-          {mode === 'visual' ? 'LaTeX' : 'Klaviatura'}
+          {mode === 'visual' ? 'LaTeX' : t('formula.keyboard')}
         </button>
         <button type="button" disabled={error !== null} onClick={() => onDone(latex.trim())}>
-          Tayyor
+          {t('formula.done')}
         </button>
       </header>
       {mode === 'visual' ? (
@@ -81,8 +85,8 @@ export default function FormulaEditor({ initial, onDone, onCancel }: Props) {
           <div className="formula" dangerouslySetInnerHTML={{ __html: formulaHtml(latex) ?? '' }} />
         </>
       )}
-      {error === 'incomplete' && <p>Bo‘sh joylarni to‘ldiring</p>}
-      {(error === 'invalid' || error === 'forbidden') && <p>Formulada xato bor</p>}
+      {error === 'incomplete' && <p>{t('formula.incomplete')}</p>}
+      {(error === 'invalid' || error === 'forbidden') && <p>{t('formula.invalid')}</p>}
     </div>
   )
 }

@@ -1,0 +1,175 @@
+{
+  "tabs": {
+    "global": "Explore",
+    "my": "My quizzes",
+    "history": "History",
+    "profile": "Profile"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "more": "Show more",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "delete": "Delete",
+    "share": "Share",
+    "copy": "Copy",
+    "copied": "Copied",
+    "unsaved": "Your changes are not saved. Leave?",
+    "home": "Home"
+  },
+  "telegram": {
+    "title": "Open in Telegram",
+    "text": "This app works only inside Telegram. Open the bot and tap “Open app”."
+  },
+  "quiz": {
+    "search": "Search quizzes",
+    "all": "All subjects",
+    "nothing": "Nothing found",
+    "noneYet": "There are no open quizzes yet. Create the first one!",
+    "questions": "Questions: {{n}}",
+    "author": "By {{name}}",
+    "start": "Start",
+    "notFound": "Quiz not found",
+    "notFoundText": "The author may have deleted it or not published it yet.",
+    "edit": "Edit"
+  },
+  "my": {
+    "new": "New quiz",
+    "empty": "You have not created any quizzes yet",
+    "draft": "Draft",
+    "hidden": "Hidden by an admin"
+  },
+  "edit": {
+    "title": "Quiz name",
+    "description": "Description (optional)",
+    "category": "Subject",
+    "noCategory": "Not chosen",
+    "visibility": "Who can open it",
+    "link": "Only by link",
+    "public": "Open to everyone",
+    "create": "Create",
+    "questions": "Questions",
+    "addQuestion": "Add a question",
+    "publish": "Publish",
+    "published": "Published",
+    "notReady": "Fix the marked questions to publish.",
+    "noQuestions": "Add at least one question.",
+    "deleteQuiz": "Delete the quiz",
+    "deleteQuizSure": "Delete the quiz? Its link will stop working.",
+    "deleteQuestion": "Delete the question",
+    "deleteQuestionSure": "Delete the question?",
+    "up": "Move up",
+    "down": "Move down",
+    "settings": "Settings",
+    "saved": "Saved",
+    "noText": "(no text)"
+  },
+  "question": {
+    "text": "Question",
+    "options": "Options",
+    "option": "Option {{n}}",
+    "hint": "Mark the right answer(s)",
+    "correct": "Option {{n}} is right",
+    "addOption": "Add an option",
+    "removeOption": "Remove option {{n}}",
+    "addImage": "Add a picture",
+    "removeImage": "Remove the picture",
+    "uploading": "Uploading…"
+  },
+  "problems": {
+    "empty_question": "the question is empty",
+    "few_options": "at least 2 options are needed",
+    "empty_option": "an option is empty",
+    "no_correct_option": "no right answer is marked"
+  },
+  "attempt": {
+    "progress": "{{n}} / {{total}}",
+    "multiple": "Several answers",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "saving": "Saving…",
+    "notSaved": "Not saved. Sending again…",
+    "unanswered": "Unanswered questions: {{n}}. Finish anyway?",
+    "finishSure": "Finish the quiz?",
+    "image": "Picture"
+  },
+  "result": {
+    "grade": "Grade",
+    "rate": "Rate the quiz",
+    "star": "{{n}} stars",
+    "again": "Solve again",
+    "mistakes": "My mistakes",
+    "allAnswers": "All answers",
+    "noMistakes": "No mistakes, great!",
+    "right": "right answer",
+    "yours": "your answer",
+    "noAnswer": "You did not answer"
+  },
+  "history": {
+    "empty": "You have not solved any quizzes yet",
+    "inProgress": "In progress"
+  },
+  "profile": {
+    "language": "Language",
+    "theme": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "invite": "Invite friends",
+    "invited": "Invited: {{n}}",
+    "inviteText": "Let’s create and solve quizzes!",
+    "guide": "How it works",
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy",
+    "admin": "Admin"
+  },
+  "admin": {
+    "pages": "Pages",
+    "categories": "Subjects",
+    "quizzes": "Quizzes",
+    "newPage": "New guide section",
+    "position": "Order",
+    "pageTitle": "Title",
+    "pageBody": "Text (Markdown)",
+    "newCategory": "New subject",
+    "add": "Add",
+    "hide": "Hide",
+    "show": "Show",
+    "deleteSure": "Delete it?"
+  },
+  "formula": {
+    "title": "Formula",
+    "insert": "Insert a formula",
+    "done": "Done",
+    "keyboard": "Keyboard",
+    "incomplete": "Fill in the empty places",
+    "invalid": "The formula has a mistake"
+  },
+  "keyboard": {
+    "algebra": "Algebra",
+    "analysis": "Calculus",
+    "geometry": "Geometry",
+    "chemistry": "Chemistry"
+  },
+  "errors": {
+    "network": "No internet connection",
+    "server_error": "Server error. Try again a little later",
+    "service_unavailable": "The service is temporarily unavailable",
+    "too_many_requests": "Too many requests. Wait a minute",
+    "invalid_init_data": "Close the app and open it from the bot again",
+    "user_inactive": "Your account is suspended",
+    "quiz_not_found": "Quiz not found",
+    "question_not_found": "Question not found",
+    "attempt_not_found": "Result not found",
+    "quiz_not_ready": "A question needs text, at least two options and a right answer",
+    "too_many_questions": "A quiz can have at most 200 questions",
+    "invalid_file": "The picture must be JPG, PNG or WEBP and up to 20 MB",
+    "invalid_input": "Something is filled in wrong",
+    "conflict": "It already exists or is in use",
+    "image_not_found": "Picture not found, upload it again",
+    "unknown": "Something went wrong. Try again"
+  }
+}
