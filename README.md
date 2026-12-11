@@ -6,6 +6,7 @@ Faqat Docker kerak.
 
 ```bash
 make up                    # http://localhost:3000/dashbot/
+make site                  # domen uchun: yig'ilgan, siqilgan versiya
 make lint
 make build
 make install p=mathlive    # kutubxona qo'shish
