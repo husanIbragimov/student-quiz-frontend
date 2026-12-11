@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config'
 const backend = process.env.BACKEND_URL ?? 'http://localhost:8000'
 
 export default defineConfig({
+  base: '/dashbot/', // every page of the Mini App lives under this path
   plugins: [react()],
   test: { environment: 'jsdom', setupFiles: './src/test-setup.ts' },
   server: {

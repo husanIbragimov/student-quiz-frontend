@@ -4,7 +4,7 @@ RUN = docker compose run --rm app
 
 .PHONY: up down logs install test lint build
 
-up: ## Start on http://localhost:3000
+up: ## Start on http://localhost:3000/dashbot/
 	docker compose up -d
 
 down: ## Stop
